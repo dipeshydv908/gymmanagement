@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <h1>Gym Management</h1>
+      <nav aria-label="Main navigation">
+        <button class="nav-button active" type="button" data-page="dashboard">Dashboard</button>
+        <button class="nav-button" type="button" data-page="members">Members</button>
+        <button class="nav-button" type="button" data-page="plans">Plans</button>
+        <button class="nav-button" type="button" data-page="membership">Membership</button>
+        <button class="nav-button" type="button" data-page="payments">Payments</button>
+        <button class="nav-button" type="button" data-page="reports">Reports</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Gym records</p>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+        <p id="today-date" class="today-date"></p>
+      </header>
+
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+
+      <section class="page-section current-page" id="dashboard">
+        <div class="intro">
+          <h3>Gym overview</h3>
+          <p>Use the menu to manage members, plans and payments.</p>
+        </div>
+        <div class="summary-list">
+          <div class="summary-item">
+            <span>Total Members</span>
+            <strong id="dashboard-members">0</strong>
+          </div>
+          <div class="summary-item">
+            <span>Active Members</span>
+            <strong id="dashboard-active">0</strong>
+          </div>
+          <div class="summary-item">
+            <span>Expired Members</span>
+            <strong id="dashboard-expired">0</strong>
+          </div>
+          <div class="summary-item">
+            <span>Total Payments</span>
+            <strong id="dashboard-payments">₹0.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="members" hidden>
+        <div class="section-heading">
+          <div>
+            <h3>Members</h3>
+            <p>Add and update member details.</p>
+          </div>
+          <button class="primary-button" id="show-member-form" type="button">Add Member</button>
+        </div>
+
+        <form id="member-form" class="form-panel" hidden>
+          <h4 id="member-form-title">Add Member</h4>
+          <input id="member-id" type="hidden">
+          <div class="form-grid">
+            <label>Name
+              <input id="member-name" name="name" type="text" required maxlength="80">
+            </label>
+            <label>Age
+              <input id="member-age" name="age" type="number" min="1" max="120" required>
+            </label>
+            <label>Gender
+              <select id="member-gender" name="gender" required>
+                <option value="">Select gender</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>Phone Number
+              <input id="member-phone" name="phone" type="tel" required maxlength="20">
+            </label>
+            <label>Email
+              <input id="member-email" name="email" type="email" required maxlength="100">
+            </label>
+            <label>Membership Plan
+              <select id="member-plan" name="planId" required></select>
+            </label>
+            <label class="full-width">Address
+              <textarea id="member-address" name="address" rows="2" required maxlength="200"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" id="save-member-button" type="submit">Save Member</button>
+            <button class="secondary-button" id="cancel-member-form" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <label class="search-label">Search members
+          <input id="member-search" type="search" placeholder="Search by name, ID, email or phone">
+        </label>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member ID</th><th>Name</th><th>Age</th><th>Gender</th>
+                <th>Phone</th><th>Email</th><th>Address</th><th>Plan</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="members-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page-section" id="plans" hidden>
+        <div class="section-heading">
+          <div>
+            <h3>Membership Plans</h3>
+            <p>Set the duration in days and the plan price.</p>
+          </div>
+          <button class="primary-button" id="show-plan-form" type="button">Add Plan</button>
+        </div>
+
+        <form id="plan-form" class="form-panel" hidden>
+          <h4 id="plan-form-title">Add Plan</h4>
+          <input id="plan-id" type="hidden">
+          <div class="form-grid">
+            <label>Plan Name
+              <input id="plan-name" name="name" type="text" required maxlength="60">
+            </label>
+            <label>Duration (days)
+              <input id="plan-duration" name="duration" type="number" min="1" required>
+            </label>
+            <label>Price (₹)
+              <input id="plan-price" name="price" type="number" min="0.01" step="0.01" required>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" id="save-plan-button" type="submit">Save Plan</button>
+            <button class="secondary-button" id="cancel-plan-form" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plan ID</th><th>Plan Name</th><th>Duration</th><th>Price</th><th>Actions</th></tr></thead>
+            <tbody id="plans-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page-section" id="membership" hidden>
+        <div class="section-heading">
+          <div>
+            <h3>Membership Validity</h3>
+            <p>Validity is based on the expiry date and the plan duration.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Member</th><th>Plan</th><th>Start Date</th><th>Expiry Date</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="membership-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page-section" id="payments" hidden>
+        <div class="section-heading">
+          <div>
+            <h3>Payments</h3>
+            <p>Record a payment and view previous entries.</p>
+          </div>
+        </div>
+        <form id="payment-form" class="form-panel">
+          <h4>Record Payment</h4>
+          <div class="form-grid">
+            <label>Member
+              <select id="payment-member" name="memberId" required></select>
+            </label>
+            <label>Membership Plan
+              <select id="payment-plan" name="planId" required></select>
+            </label>
+            <label>Amount (₹)
+              <input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" required>
+            </label>
+            <label>Payment Date
+              <input id="payment-date" name="date" type="date" required>
+            </label>
+            <label>Payment Method
+              <select id="payment-method" name="method" required>
+                <option value="">Select method</option>
+                <option>Cash</option><option>UPI</option><option>Card</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Save Payment</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Payment ID</th><th>Member</th><th>Plan</th><th>Amount</th><th>Date</th><th>Method</th></tr>
+            </thead>
+            <tbody id="payments-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page-section" id="reports" hidden>
+        <div class="section-heading">
+          <div>
+            <h3>Reports</h3>
+            <p>These totals are calculated from the saved records.</p>
+          </div>
+        </div>
+        <div class="report-list">
+          <div><span>Total Members</span><strong id="report-members">0</strong></div>
+          <div><span>Active Members</span><strong id="report-active">0</strong></div>
+          <div><span>Expired Members</span><strong id="report-expired">0</strong></div>
+          <div><span>Total Payments</span><strong id="report-payments">₹0.00</strong></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
